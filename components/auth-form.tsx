@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation"
 import { ArrowRight, LoaderCircle, Terminal } from "lucide-react"
 import { authClient } from "@/lib/auth-client"
 
-type AuthFormProps = { mode: "sign-in" | "sign-up" }
+type AuthFormProps = { mode: "sign-in" | "sign-up"; callbackURL?: string }
 
-export function AuthForm({ mode }: AuthFormProps) {
+export function AuthForm({ mode, callbackURL = "/dashboard" }: AuthFormProps) {
   const router = useRouter()
   const [isPending, setIsPending] = useState(false)
   const [error, setError] = useState("")
@@ -34,7 +34,7 @@ export function AuthForm({ mode }: AuthFormProps) {
         return
       }
 
-      router.replace("/dashboard")
+      router.replace(callbackURL)
       router.refresh()
     } catch {
       setError("We couldn’t complete that request. Check your connection and try again.")
@@ -84,7 +84,7 @@ export function AuthForm({ mode }: AuthFormProps) {
 
           <p className="mt-6 text-center text-[11px] text-zinc-500">
             {isSignUp ? "Already have an account?" : "New to DevCommand?"}{" "}
-            <Link href={isSignUp ? "/sign-in" : "/sign-up"} className="font-medium text-violet-300 hover:text-violet-200 focus-visible:outline-none focus-visible:underline">
+            <Link href={`${isSignUp ? "/sign-in" : "/sign-up"}?callbackURL=${encodeURIComponent(callbackURL)}`} className="font-medium text-violet-300 hover:text-violet-200 focus-visible:outline-none focus-visible:underline">
               {isSignUp ? "Sign in" : "Create an account"}
             </Link>
           </p>

@@ -2,13 +2,35 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import Dashboard from "@/components/kokonutui/dashboard"
 import { listProjects } from "@/app/actions/projects"
+import { listWorkspaceInvitations, listWorkspaceMembers } from "@/app/actions/workspace-members"
 import { auth } from "@/lib/auth"
+import { getCurrentWorkspaceContext } from "@/lib/workspaces/access"
+import { canManageMembers } from "@/lib/workspaces/permissions"
 
 export default async function DashboardPage() {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect("/sign-in")
 
-  const projects = await listProjects()
-  return <Dashboard userName={session.user.name} userEmail={session.user.email} projects={projects} />
+  const workspaceContext = await getCurrentWorkspaceContext()
+  const canManageTeam = canManageMembers(workspaceContext.activeWorkspace.role)
+  const [projects, members, invitations] = await Promise.all([
+    listProjects(),
+    listWorkspaceMembers(),
+    canManageTeam ? listWorkspaceInvitations() : Promise.resolve([]),
+  ])
+  return (
+    <Dashboard
+      userName={session.user.name}
+      userEmail={session.user.email}
+      projects={projects}
+      members={members}
+      invitations={invitations}
+      currentUserId={workspaceContext.userId}
+      workspaces={workspaceContext.workspaces}
+      activeWorkspaceId={workspaceContext.activeWorkspace.id}
+      activeWorkspaceName={workspaceContext.activeWorkspace.name}
+      activeWorkspaceRole={workspaceContext.activeWorkspace.role}
+    />
+  )
 }
 
