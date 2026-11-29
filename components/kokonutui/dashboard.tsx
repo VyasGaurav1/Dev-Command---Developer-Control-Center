@@ -6,17 +6,18 @@ import {
   ChevronLeft, ChevronRight, CircleHelp, ExternalLink, Github, HardDrive,
   Globe2, LayoutDashboard, ListTodo, LockKeyhole, Menu, Plus, Search, Server,
 
-  Settings2, ShieldCheck, Sparkles, Terminal, X, Zap, LogOut,
+  Settings2, ShieldCheck, Sparkles, Terminal, Users, X, Zap, LogOut,
 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { authClient } from "@/lib/auth-client"
 import { ProjectsPanel } from "@/components/kokonutui/projects-panel"
 import type { ProjectSummary } from "@/lib/db/schema"
 import { WorkspaceSwitcher } from "@/components/kokonutui/workspace-switcher"
-import type { WorkspaceOption } from "@/lib/workspaces/permissions"
+import { WorkspaceMembersPanel } from "@/components/kokonutui/workspace-members-panel"
+import type { WorkspaceInvitationSummary, WorkspaceMemberSummary, WorkspaceOption, WorkspaceRole } from "@/lib/workspaces/permissions"
 import { cn } from "@/lib/utils"
 
-type Section = "Overview" | "Projects" | "Repositories" | "Deployments" | "Servers" | "Uptime Monitoring" | "Domains & SSL" | "APIs & AI Providers" | "Logs & Incidents" | "Tasks" | "Notifications" | "Integrations" | "Settings"
+type Section = "Overview" | "Projects" | "Repositories" | "Deployments" | "Servers" | "Uptime Monitoring" | "Domains & SSL" | "APIs & AI Providers" | "Logs & Incidents" | "Tasks" | "Notifications" | "Team members" | "Integrations" | "Settings"
 
 const sections: { label: Section; icon: typeof LayoutDashboard; group: string }[] = [
   { label: "Overview", icon: LayoutDashboard, group: "Workspace" },
@@ -30,6 +31,7 @@ const sections: { label: Section; icon: typeof LayoutDashboard; group: string }[
   { label: "Logs & Incidents", icon: AlertTriangle, group: "Operate" },
   { label: "Tasks", icon: ListTodo, group: "Manage" },
   { label: "Notifications", icon: Bell, group: "Manage" },
+  { label: "Team members", icon: Users, group: "Manage" },
   { label: "Integrations", icon: LockKeyhole, group: "Manage" },
   { label: "Settings", icon: Settings2, group: "Manage" },
 ]
@@ -55,6 +57,7 @@ function SectionPlaceholder({ section, onIntegrations }: { section: Section; onI
     "Logs & Incidents": { text: "Monitoring events and connected application logs will appear here.", action: "Configure integrations" },
     Tasks: { text: "Keep operational follow-ups and maintenance tasks organized.", action: "Configure integrations" },
     Notifications: { text: "Set up delivery channels and event preferences for your workspace.", action: "Configure integrations" },
+    "Team members": { text: "Invite teammates and manage their workspace access.", action: "Manage members" },
     Integrations: { text: "Connect providers to bring your engineering operations into one place.", action: "Configure integrations" },
     Settings: { text: "Manage your workspace, security, and data preferences.", action: "Configure integrations" },
   }
@@ -70,7 +73,7 @@ function SectionPlaceholder({ section, onIntegrations }: { section: Section; onI
   )
 }
 
-export default function Dashboard({ userName, userEmail, projects, workspaces, activeWorkspaceId }: { userName: string; userEmail: string; projects: ProjectSummary[]; workspaces: WorkspaceOption[]; activeWorkspaceId: string }) {
+export default function Dashboard({ userName, userEmail, projects, members, invitations, currentUserId, workspaces, activeWorkspaceId, activeWorkspaceName, activeWorkspaceRole }: { userName: string; userEmail: string; projects: ProjectSummary[]; members: WorkspaceMemberSummary[]; invitations: WorkspaceInvitationSummary[]; currentUserId: string; workspaces: WorkspaceOption[]; activeWorkspaceId: string; activeWorkspaceName: string; activeWorkspaceRole: WorkspaceRole }) {
   const router = useRouter()
   const [activeSection, setActiveSection] = useState<Section>("Overview")
   const [collapsed, setCollapsed] = useState(false)
@@ -166,8 +169,8 @@ export default function Dashboard({ userName, userEmail, projects, workspaces, a
           </header>
           <div className="mx-auto max-w-[1280px] px-4 py-7 md:px-7 md:py-9">
             <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-              <div><div className="mb-2 flex items-center gap-2"><span className="size-1.5 rounded-full bg-amber-400" /><span className="text-[10px] font-medium uppercase tracking-[0.11em] text-zinc-500">Workspace setup</span></div><h1 className="text-[22px] font-semibold tracking-[-0.035em] text-zinc-100">{activeSection === "Overview" ? `Good morning, ${userName.split(" ")[0] || "developer"}` : activeSection}</h1><p className="mt-1.5 text-[12px] text-zinc-500">Your infrastructure command center. Data will appear as providers are connected.</p></div>
-              <button onClick={() => setIntegrationsOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-md bg-violet-500 px-3.5 text-[11px] font-medium text-white shadow-sm shadow-violet-950/30 transition hover:bg-violet-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"><Plus className="size-3.5" />Connect a service</button>
+              <div><div className="mb-2 flex items-center gap-2"><span className="size-1.5 rounded-full bg-amber-400" /><span className="text-[10px] font-medium uppercase tracking-[0.11em] text-zinc-500">{activeSection === "Team members" ? "Workspace administration" : "Workspace setup"}</span></div><h1 className="text-[22px] font-semibold tracking-[-0.035em] text-zinc-100">{activeSection === "Overview" ? `Good morning, ${userName.split(" ")[0] || "developer"}` : activeSection}</h1><p className="mt-1.5 text-[12px] text-zinc-500">{activeSection === "Team members" ? "Manage who can access this workspace and what they are allowed to do." : "Your infrastructure command center. Data will appear as providers are connected."}</p></div>
+              {activeSection !== "Team members" && <button onClick={() => setIntegrationsOpen(true)} className="inline-flex h-9 items-center gap-2 rounded-md bg-violet-500 px-3.5 text-[11px] font-medium text-white shadow-sm shadow-violet-950/30 transition hover:bg-violet-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"><Plus className="size-3.5" />Connect a service</button>}
             </div>
             {activeSection === "Overview" ? <>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -198,7 +201,7 @@ export default function Dashboard({ userName, userEmail, projects, workspaces, a
                 <section className="rounded-lg border border-white/[0.075] bg-[#101013]"><div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3.5"><div><h2 className="text-[12px] font-medium text-zinc-200">Recent deployments</h2><p className="mt-1 text-[10px] text-zinc-600">Build and release activity</p></div><ArrowUpRight className="size-4 text-zinc-600" /></div><div className="p-4"><SectionPlaceholder section="Deployments" onIntegrations={() => setIntegrationsOpen(true)} /></div></section>
               </div>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-600"><span>Data freshness: connected services only</span><span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-emerald-400" />Neon connected <span className="mx-1 text-zinc-800">·</span> other providers disconnected</span></div>
-            </> : activeSection === "Projects" ? <ProjectsPanel projects={projects} /> : <SectionPlaceholder section={activeSection} onIntegrations={() => setIntegrationsOpen(true)} />}
+            </> : activeSection === "Projects" ? <ProjectsPanel projects={projects} /> : activeSection === "Team members" ? <WorkspaceMembersPanel workspaceName={activeWorkspaceName} currentUserId={currentUserId} role={activeWorkspaceRole} members={members} invitations={invitations} /> : <SectionPlaceholder section={activeSection} onIntegrations={() => setIntegrationsOpen(true)} />}
           </div>
         </main>
       </div>

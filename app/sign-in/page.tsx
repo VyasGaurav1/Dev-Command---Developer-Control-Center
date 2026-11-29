@@ -2,10 +2,17 @@ import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { AuthForm } from "@/components/auth-form"
 import { auth } from "@/lib/auth"
+import { safeAuthRedirect } from "@/lib/auth-redirect"
 
-export default async function SignInPage() {
-  const session = await auth.api.getSession({ headers: await headers() })
-  if (session?.user) redirect("/dashboard")
+type SignInPageProps = { searchParams: Promise<{ callbackURL?: string | string[] }> }
 
-  return <AuthForm mode="sign-in" />
+export default async function SignInPage({ searchParams }: SignInPageProps) {
+  const [{ callbackURL }, session] = await Promise.all([
+    searchParams,
+    auth.api.getSession({ headers: await headers() }),
+  ])
+  const destination = safeAuthRedirect(callbackURL)
+  if (session?.user) redirect(destination)
+
+  return <AuthForm mode="sign-in" callbackURL={destination} />
 }

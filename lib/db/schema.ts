@@ -82,6 +82,27 @@ export const workspaceMembers = pgTable(
   ],
 )
 
+export type WorkspaceInvitationRole = "admin" | "developer" | "viewer"
+
+export const workspaceInvitations = pgTable(
+  "workspace_invitations",
+  {
+    id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),
+    workspaceId: text("workspace_id").notNull(),
+    invitedEmail: text("invited_email").notNull(),
+    invitedRole: text("invited_role").$type<WorkspaceInvitationRole>().notNull(),
+    tokenHash: text("token_hash").notNull().unique(),
+    invitedBy: text("invited_by").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    check("workspace_invitations_role_check", sql`${table.invitedRole} in ('admin', 'developer', 'viewer')`),
+    index("workspace_invitations_workspace_created_idx").on(table.workspaceId, table.createdAt.desc()),
+  ],
+)
+
 export const projects = pgTable(
   "projects",
   {

@@ -3,13 +3,13 @@
 Status key: **Complete and verified**, **Implemented but untested**, **Partially implemented**, **UI only**, **Missing**, **Broken**, **Blocked**. Statuses describe inspected source, not aspirations.
 
 ## Foundation and account security
-- [ ] Email/password sign-up and sign-in — **Implemented but untested**; Better Auth client and server session checks exist.
-- [ ] Secure sessions and sign-out — **Implemented but untested**; Better Auth session configuration and sign-out control exist.
+- [x] Email/password sign-up and sign-in — **Complete and verified in local browser**; valid registration/login reach the protected dashboard, and invalid credentials remain generic.
+- [x] Secure sessions and sign-out — **Complete and verified in local browser**; session survives reload and sign-out returns to the sign-in page.
 - [ ] Password recovery and verified-email flow — **Missing**.
 - [ ] GitHub sign-in — **Missing**; no provider configured.
 - [ ] Server-side authorization for project actions — **Implemented but untested**; project reads and mutations require an authenticated workspace membership and scope to the validated active workspace; role gates protect mutations.
 - [ ] Personal and team workspaces, workspace switching — **Implemented but untested**; personal workspace bootstrapping, team creation, membership-validated switching, and HttpOnly active-workspace selection are implemented.
-- [ ] Workspace membership, invitations, role permissions, tenant isolation — **Partially implemented**; membership table and owner/admin/developer/viewer project permissions are implemented; invite/revoke/member-management UI remains missing.
+- [ ] Workspace membership, invitations, role permissions, tenant isolation — **Partially implemented**; members can be listed, roles managed with owner/admin limits, members removed, and expiring single-use links created/revoked/accepted with server-side workspace scoping. Create/revoke and wrong-email rejection were browser-tested; matched-email acceptance and role mutations need end-to-end coverage. Email delivery is not configured; links are copied manually.
 - [ ] Custom roles, audit trail, session/credential revocation — **Missing**.
 - [ ] Credential encryption/redaction — **Missing**; no provider credential storage is implemented.
 
