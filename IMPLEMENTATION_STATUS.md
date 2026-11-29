@@ -1,13 +1,13 @@
 # Implementation Status
 
 ## Current phase
-**Phase 1 — Authentication and security**, in progress. The baseline audit, workspace isolation, and the invitation/member-administration flow are implemented; email delivery, recovery, verification, and cross-workspace adversarial tests remain outstanding.
+**Phase 2 — Existing functionality**, in progress, continuing from the exact next task recorded in the previous checkpoint. Workspace isolation and membership administration are implemented; email delivery, account recovery/verification, and several authenticated adversarial tests remain outstanding.
 
 ## Audited baseline
 - Next.js App Router, React 19, TypeScript, Tailwind/shadcn; connected Neon Postgres, Drizzle, Better Auth.
 - Better Auth email/password sign-up/sign-in and server-side session lookup are present. GitHub OAuth, email verification, and password reset are not configured.
 - `projects` records persist in `public.projects`; project CRUD is now scoped by a server-validated active workspace membership. Existing user-owned projects were assigned to their owners' personal workspaces through the additive migration.
-- Dashboard navigation includes projects plus many operational sections. Most non-project sections, provider status, integrations, and operational features remain placeholders/static presentation; no deployment, monitoring, log, incident, or provider integration backend was found in the audited paths.
+- Dashboard navigation includes projects plus operational sections. Unsupported provider-backed sections now report unavailable/not configured states and no longer show simulated metrics; no deployment, monitoring, log, incident, or provider integration backend was found in the audited paths.
 - `next.config.mjs` had `typescript.ignoreBuildErrors: true`; removed in the foundation checkpoint so build errors cannot be silently ignored.
 - Baseline response headers include nosniff, referrer policy, HSTS, SAMEORIGIN, and a restrictive Permissions-Policy. No CSP or request-level rate limiting was found in reviewed configuration.
 - The app uses its own `public` Better Auth tables; do not assume Neon Auth organizations are wired into this app.
@@ -21,6 +21,12 @@
 - Added role-policy and safe-auth-return-path tests; the test suite now covers invitation role limits and external redirect rejection.
 - Updated roadmap, checklist, test matrix, blockers, decisions, and this resumable checkpoint.
 
+## Phase 2 continuation completed
+- Added `/dashboard/projects/[projectId]`; its server-side query requires an authenticated workspace member and matches both the project ID and the validated active workspace ID. Missing, malformed, and out-of-workspace IDs return not found.
+- Added project detail navigation and a return link that restores the Projects section. Project create/edit/archive/restore controls are only shown to roles allowed by `canManageProjects`; server actions remain the authorization boundary.
+- Updated dashboard cards, provider summaries, placeholders, connection prompts, and metadata to distinguish the configured database from unavailable provider features. No deployment, uptime, repository, or infrastructure health is asserted without provider data.
+- Updated roadmap, checklist, decisions, blockers, and test matrix to reflect implementation and remaining verification.
+
 ## Verification
 - `pnpm install --frozen-lockfile` — passed after adding Vitest.
 - `pnpm test` — passed, 7 tests across 2 files.
@@ -30,5 +36,12 @@
 - Read-only live role count — one `owner` membership; migration retained existing workspace and project records.
 - Browser verified sign-up → protected dashboard → reload → sign-out → sign-in. On Team members, invitation creation and revocation succeeded; the invite landing page rejected a signed-in account with a different email. Matched-email acceptance and role changes/removals still need end-to-end browser coverage.
 
+## Current continuation verification — 2026-11-29
+- `pnpm exec tsc --noEmit` — passed after the project detail route and dashboard changes.
+- `pnpm test` — passed, 7 tests across 2 files.
+- `pnpm run lint` — passed with 4 existing unused-variable warnings and no errors.
+- `git diff --check` — passed.
+- Browser opened a project detail URL while signed out and confirmed redirect to `/sign-in`. Authenticated record rendering, project CRUD, and cross-workspace denial were not browser-tested because the browser session had no signed-in test account.
+
 ## Exact next task
-Phase 2 — make Projects a complete core workflow: add a project detail route backed by the active workspace, keep project mutations role-scoped, and replace static operational claims with explicit connected/unavailable states. Do not invent deployment, monitoring, or repository data; start a provider connection only after its access is configured.
+Complete authenticated browser coverage for project create/list/edit/archive/restore, active-workspace project detail, and cross-workspace ID denial. Keep provider-backed features explicitly unavailable until real authorization and execution paths are configured.

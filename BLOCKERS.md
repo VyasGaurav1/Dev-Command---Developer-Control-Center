@@ -8,6 +8,7 @@ No external credential is needed for the current source audit. The following dep
 - No always-on worker, isolated build executor, monitoring service, queue, or Linux agent deployment target is present in this Next.js app. Real recurring monitoring and builds need a separately deployed execution plane.
 - SMTP/email delivery is not configured for recovery, email verification, or invitations. Workspace invitations currently create private copyable links; no email is sent. Do not claim delivery works until a provider is configured and tested.
 - Matched-email invitation acceptance and role-change/removal behavior need additional authenticated browser coverage; unit tests cover the role matrix.
+- Project create/edit/archive/restore, authenticated detail rendering, and cross-workspace project denial still need authenticated browser coverage. The current browser session has no signed-in test account.
 - Browser tests used a disposable QA account on the connected Neon database; a representative end-user account was not available for matched-email invitation acceptance.
 - Changes are being developed on `v0/autonomous-foundation-audit`; keep them off the default branch.
 

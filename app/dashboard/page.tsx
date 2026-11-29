@@ -7,11 +7,12 @@ import { auth } from "@/lib/auth"
 import { getCurrentWorkspaceContext } from "@/lib/workspaces/access"
 import { canManageMembers } from "@/lib/workspaces/permissions"
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect("/sign-in")
 
-  const workspaceContext = await getCurrentWorkspaceContext()
+  const [{ section }, workspaceContext] = await Promise.all([searchParams, getCurrentWorkspaceContext()])
+  const initialSection = section === "Projects" ? "Projects" : "Overview"
   const canManageTeam = canManageMembers(workspaceContext.activeWorkspace.role)
   const [projects, members, invitations] = await Promise.all([
     listProjects(),
@@ -30,6 +31,7 @@ export default async function DashboardPage() {
       activeWorkspaceId={workspaceContext.activeWorkspace.id}
       activeWorkspaceName={workspaceContext.activeWorkspace.name}
       activeWorkspaceRole={workspaceContext.activeWorkspace.role}
+      initialSection={initialSection}
     />
   )
 }

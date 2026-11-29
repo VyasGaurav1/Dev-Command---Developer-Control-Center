@@ -14,17 +14,17 @@ Status key: **Complete and verified**, **Implemented but untested**, **Partially
 - [ ] Credential encryption/redaction — **Missing**; no provider credential storage is implemented.
 
 ## Projects and developer workflow
-- [ ] Create/list/edit/archive/restore projects — **Implemented but untested**; persisted through Drizzle/Neon and scoped by a server-validated workspace membership.
+- [ ] Create/list/edit/archive/restore projects — **Implemented; authenticated browser CRUD remains untested**; persisted through Drizzle/Neon and scoped by a server-validated workspace membership. Mutations require owner/admin/developer roles in both server actions and the UI.
 - [ ] Project search and active/archived filters — **Implemented but untested**; client filtering over server-provided project records.
-- [ ] Repository import, branches, commits, PRs, issues, releases, Actions — **UI only**; no GitHub integration/API.
-- [ ] Project detail, environments, tags, notes, linked services — **Missing**.
+- [ ] Repository import, branches, commits, PRs, issues, releases, Actions — **Unavailable**; no GitHub integration/API.
+- [ ] Project detail, environments, tags, notes, linked services — **Partially implemented**; workspace-scoped project detail is available, while environments/tags/notes/linked services remain unavailable pending backend support.
 - [ ] Global search/command palette — **Partially implemented**; section navigation only, not cross-project search.
 - [ ] Tasks, activity timeline, documentation, cross-project analytics — **UI only**.
 
 ## Deployment, servers, networking, and data
 - [ ] Openship connector and provider adapters — **Missing**.
-- [ ] Deployment execution, state machine, history/logs/rollback/cancel — **UI only**; no execution provider.
-- [ ] Server registration/agent/metrics/PM2/Docker monitoring — **UI only**; no agent or worker.
+- [ ] Deployment execution, state machine, history/logs/rollback/cancel — **Unavailable**; dashboard labels provider data unavailable and no execution provider is configured.
+- [ ] Server registration/agent/metrics/PM2/Docker monitoring — **Unavailable**; no agent or worker is configured.
 - [ ] Domains, DNS, SSL, expiry, reverse proxy — **UI only**.
 - [ ] HTTP/TCP monitoring, real scheduled checks, history — **UI only**; no background monitoring job.
 - [ ] Logs, incidents, notifications, status pages — **UI only**.

@@ -1,8 +1,9 @@
 "use client"
 
 import { useMemo, useState, type FormEvent } from "react"
+import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Archive, FolderKanban, Pencil, Plus, RotateCcw, Search } from "lucide-react"
+import { Archive, ArrowUpRight, FolderKanban, Pencil, Plus, RotateCcw, Search } from "lucide-react"
 import { archiveProject, createProject, restoreProject, updateProject } from "@/app/actions/projects"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -27,6 +28,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { ProjectSummary } from "@/lib/db/schema"
+import { canManageProjects, type WorkspaceRole } from "@/lib/workspaces/permissions"
 
 type ProjectFilter = "active" | "archived"
 type DraftProject = { id?: string; name: string; description: string }
@@ -35,8 +37,9 @@ function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(date))
 }
 
-export function ProjectsPanel({ projects }: { projects: ProjectSummary[] }) {
+export function ProjectsPanel({ projects, role }: { projects: ProjectSummary[]; role: WorkspaceRole }) {
   const router = useRouter()
+  const canManage = canManageProjects(role)
   const [filter, setFilter] = useState<ProjectFilter>("active")
   const [search, setSearch] = useState("")
   const [dialogOpen, setDialogOpen] = useState(false)
@@ -119,10 +122,11 @@ export function ProjectsPanel({ projects }: { projects: ProjectSummary[] }) {
         <div>
           <h2 className="text-[13px] font-medium text-zinc-100">Your projects</h2>
           <p className="mt-1 text-[11px] text-zinc-500">Organize the services and work you manage in DevCommand.</p>
+          {!canManage && <p className="mt-1 text-[10px] text-zinc-600">You have read-only access to projects in this workspace.</p>}
         </div>
-        <Button onClick={openCreateDialog} className="h-9 bg-violet-500 px-3.5 text-[11px] text-white hover:bg-violet-400">
+        {canManage && <Button onClick={openCreateDialog} className="h-9 bg-violet-500 px-3.5 text-[11px] text-white hover:bg-violet-400">
           <Plus data-icon="inline-start" />New project
-        </Button>
+        </Button>}
       </div>
 
       <div className="flex flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between md:px-5">
@@ -163,7 +167,7 @@ export function ProjectsPanel({ projects }: { projects: ProjectSummary[] }) {
                   </div>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-white/[0.06] pt-3">
-                  {project.status === "active" ? (
+                  {canManage && (project.status === "active" ? (
                     <>
                       <Button variant="outline" size="sm" onClick={() => openEditDialog(project)} className="h-8 border-white/[0.09] bg-transparent px-2.5 text-[10px] text-zinc-300 hover:bg-white/[0.05]">
                         <Pencil data-icon="inline-start" />Edit
@@ -176,7 +180,10 @@ export function ProjectsPanel({ projects }: { projects: ProjectSummary[] }) {
                     <Button variant="outline" size="sm" disabled={pendingProjectId === project.id} onClick={() => handleProjectStatus(project, "active")} className="h-8 border-white/[0.09] bg-transparent px-2.5 text-[10px] text-zinc-300 hover:bg-white/[0.05]">
                       <RotateCcw data-icon="inline-start" />{pendingProjectId === project.id ? "Restoring…" : "Restore"}
                     </Button>
-                  )}
+                  ))}
+                  <Link href={`/dashboard/projects/${project.id}`} className="inline-flex h-8 items-center gap-2 rounded-md border border-white/[0.09] px-2.5 text-[10px] text-zinc-300 transition hover:bg-white/[0.05] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
+                    View details <ArrowUpRight aria-hidden="true" className="size-3" />
+                  </Link>
                 </div>
               </article>
             ))}
@@ -188,7 +195,7 @@ export function ProjectsPanel({ projects }: { projects: ProjectSummary[] }) {
               <EmptyTitle className="text-[13px] font-medium text-zinc-200">{search ? "No matching projects" : filter === "active" ? "No projects yet" : "No archived projects"}</EmptyTitle>
               <EmptyDescription className="max-w-sm text-[11px] leading-5 text-zinc-500">{search ? "Try a different search term." : filter === "active" ? "Create a project to keep your services and engineering work organized." : "Archived projects will stay here until you restore them."}</EmptyDescription>
             </EmptyHeader>
-            {!search && filter === "active" && <EmptyContent><Button onClick={openCreateDialog} className="h-9 bg-violet-500 px-3.5 text-[11px] text-white hover:bg-violet-400"><Plus data-icon="inline-start" />Create project</Button></EmptyContent>}
+            {canManage && !search && filter === "active" && <EmptyContent><Button onClick={openCreateDialog} className="h-9 bg-violet-500 px-3.5 text-[11px] text-white hover:bg-violet-400"><Plus data-icon="inline-start" />Create project</Button></EmptyContent>}
           </Empty>
         )}
       </div>
