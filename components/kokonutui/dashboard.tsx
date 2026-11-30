@@ -15,6 +15,7 @@ import type { ProjectSummary } from "@/lib/db/schema"
 import { WorkspaceSwitcher } from "@/components/kokonutui/workspace-switcher"
 import { WorkspaceMembersPanel } from "@/components/kokonutui/workspace-members-panel"
 import { GitHubIntegrationPanel } from "@/components/kokonutui/github-integration-panel"
+import type { GitHubRepositoryResult } from "@/lib/github/server"
 import type { WorkspaceInvitationSummary, WorkspaceMemberSummary, WorkspaceOption, WorkspaceRole } from "@/lib/workspaces/permissions"
 import { cn } from "@/lib/utils"
 
@@ -74,7 +75,7 @@ function SectionPlaceholder({ section, onIntegrations }: { section: Section; onI
   )
 }
 
-export default function Dashboard({ userName, userEmail, projects, members, invitations, currentUserId, workspaces, activeWorkspaceId, activeWorkspaceName, activeWorkspaceRole, initialSection = "Overview" }: { userName: string; userEmail: string; projects: ProjectSummary[]; members: WorkspaceMemberSummary[]; invitations: WorkspaceInvitationSummary[]; currentUserId: string; workspaces: WorkspaceOption[]; activeWorkspaceId: string; activeWorkspaceName: string; activeWorkspaceRole: WorkspaceRole; initialSection?: Section }) {
+export default function Dashboard({ userName, userEmail, projects, members, invitations, currentUserId, workspaces, activeWorkspaceId, activeWorkspaceName, activeWorkspaceRole, initialSection = "Overview", initialGitHubResult }: { userName: string; userEmail: string; projects: ProjectSummary[]; members: WorkspaceMemberSummary[]; invitations: WorkspaceInvitationSummary[]; currentUserId: string; workspaces: WorkspaceOption[]; activeWorkspaceId: string; activeWorkspaceName: string; activeWorkspaceRole: WorkspaceRole; initialSection?: Section; initialGitHubResult: GitHubRepositoryResult }) {
   const router = useRouter()
   const [activeSection, setActiveSection] = useState<Section>(initialSection)
   const [collapsed, setCollapsed] = useState(false)
@@ -202,7 +203,7 @@ export default function Dashboard({ userName, userEmail, projects, members, invi
                 <section className="rounded-lg border border-white/[0.075] bg-[#101013]"><div className="flex items-center justify-between border-b border-white/[0.06] px-4 py-3.5"><div><h2 className="text-[12px] font-medium text-zinc-200">Deployment status</h2><p className="mt-1 text-[10px] text-zinc-600">Unavailable until a provider is configured</p></div><ArrowUpRight className="size-4 text-zinc-600" /></div><div className="p-4"><SectionPlaceholder section="Deployments" onIntegrations={() => setIntegrationsOpen(true)} /></div></section>
               </div>
               <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-[10px] text-zinc-600"><span>Provider data is not available until authorized connections are configured.</span><span className="flex items-center gap-1.5"><span className="size-1.5 rounded-full bg-emerald-400" />Database configured <span className="mx-1 text-zinc-800">·</span> provider status unavailable</span></div>
-            </> : activeSection === "Projects" ? <ProjectsPanel projects={projects} role={activeWorkspaceRole} /> : activeSection === "Team members" ? <WorkspaceMembersPanel workspaceName={activeWorkspaceName} currentUserId={currentUserId} role={activeWorkspaceRole} members={members} invitations={invitations} /> : activeSection === "Repositories" || activeSection === "Integrations" ? <GitHubIntegrationPanel userId={currentUserId} /> : <SectionPlaceholder section={activeSection} onIntegrations={() => setIntegrationsOpen(true)} />}
+            </> : activeSection === "Projects" ? <ProjectsPanel projects={projects} role={activeWorkspaceRole} /> : activeSection === "Team members" ? <WorkspaceMembersPanel workspaceName={activeWorkspaceName} currentUserId={currentUserId} role={activeWorkspaceRole} members={members} invitations={invitations} /> : activeSection === "Repositories" || activeSection === "Integrations" ? <GitHubIntegrationPanel userId={currentUserId} initialResult={initialGitHubResult} /> : <SectionPlaceholder section={activeSection} onIntegrations={() => setIntegrationsOpen(true)} />}
           </div>
         </main>
       </div>

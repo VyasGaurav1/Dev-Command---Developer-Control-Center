@@ -18,24 +18,27 @@ function formatUpdatedDate(value: string) {
   return new Intl.DateTimeFormat("en", { dateStyle: "medium" }).format(new Date(value))
 }
 
-export function GitHubIntegrationPanel({ userId }: { userId: string }) {
+export function GitHubIntegrationPanel({ userId, initialResult }: { userId: string; initialResult: GitHubRepositoryResult }) {
   const [isConnecting, setIsConnecting] = useState(false)
   const [connectError, setConnectError] = useState<string | null>(null)
+  const [connectNotice, setConnectNotice] = useState<string | null>(null)
   const { data, error, isLoading, mutate } = useSWR<GitHubRepositoryResult, Error>(
     ["/api/github/repositories", userId],
     fetchRepositories,
-    { revalidateOnFocus: true, revalidateOnReconnect: true, shouldRetryOnError: false },
+    { fallbackData: initialResult, revalidateOnFocus: true, revalidateOnReconnect: true, shouldRetryOnError: false },
   )
 
   const connect = async () => {
     setIsConnecting(true)
     setConnectError(null)
+    setConnectNotice(null)
 
     try {
       const { url } = await beginGitHubAuthorization()
       if (window.self !== window.top) {
-        const opened = window.open(url, "_blank", "noopener,noreferrer")
-        if (!opened) setConnectError("Allow pop-ups for this site, then try connecting again.")
+        window.open(url, "_blank", "noopener,noreferrer")
+        setConnectNotice("Continue the GitHub App authorization in the new tab. If it did not open, allow pop-ups and try again.")
+        setIsConnecting(false)
       } else {
         window.location.href = url
       }
@@ -145,6 +148,7 @@ export function GitHubIntegrationPanel({ userId }: { userId: string }) {
           <p className="mt-5 rounded-lg border border-amber-400/15 bg-amber-400/[0.04] p-3.5 text-[10px] leading-5 text-amber-100" role="alert">GitHub is temporarily unavailable. Try again shortly.</p>
         )}
 
+        {connectNotice && <p className="mt-3 text-[10px] leading-5 text-violet-200" role="status">{connectNotice}</p>}
         {connectError && <p className="mt-3 text-[10px] text-rose-300" role="alert">{connectError}</p>}
       </div>
     </section>
