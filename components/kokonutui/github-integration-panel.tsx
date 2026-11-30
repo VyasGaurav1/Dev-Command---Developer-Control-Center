@@ -124,8 +124,8 @@ export function GitHubIntegrationPanel({ userId, initialResult }: { userId: stri
           </div>
         ) : status === "permission_required" ? (
           <div className="mt-5 rounded-lg border border-amber-400/15 bg-amber-400/[0.04] p-3.5" role="alert">
-            <p className="text-[11px] font-medium text-amber-200">Repository metadata permission is required</p>
-            <p className="mt-1.5 text-[10px] leading-5 text-zinc-400">Update the GitHub App installation to grant repository metadata read access, then reconnect.</p>
+            <p className="text-[11px] font-medium text-amber-200">Approve repository access in GitHub</p>
+            <p className="mt-1.5 text-[10px] leading-5 text-zinc-400">Reconnect and approve the requested read-only repository metadata access when GitHub prompts you. No code or write access is requested.</p>
             <button type="button" onClick={() => void connect()} disabled={isConnecting} className="mt-3 inline-flex h-8 items-center gap-2 rounded-md bg-white px-3 text-[10px] font-medium text-zinc-900 transition hover:bg-zinc-200 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400">
               {isConnecting ? <LoaderCircle className="size-3 animate-spin" aria-hidden="true" /> : <Github className="size-3" aria-hidden="true" />}
               Reconnect GitHub
@@ -137,7 +137,7 @@ export function GitHubIntegrationPanel({ userId, initialResult }: { userId: stri
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
             <div>
               <p className="text-[11px] font-medium text-zinc-200">Connect your GitHub account</p>
-              <p className="mt-1 text-[10px] leading-5 text-zinc-500">Install the DevCommand GitHub App and select which repositories it can see.</p>
+              <p className="mt-1 text-[10px] leading-5 text-zinc-500">Connect GitHub, approve read-only repository metadata access when prompted, and choose which repositories the app can see.</p>
             </div>
             <button type="button" onClick={() => void connect()} disabled={isConnecting} className="inline-flex h-9 items-center gap-2 rounded-md bg-violet-500 px-3.5 text-[10px] font-medium text-white transition hover:bg-violet-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">
               {isConnecting ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : <Github className="size-3.5" aria-hidden="true" />}
