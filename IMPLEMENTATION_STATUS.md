@@ -1,7 +1,7 @@
 # Implementation Status
 
 ## Current phase
-**Phase 2 — Existing functionality**, in progress, continuing from the exact next task recorded in the previous checkpoint. Workspace isolation and membership administration are implemented; email delivery, account recovery/verification, and several authenticated adversarial tests remain outstanding.
+**Phase 3 — GitHub/project management**, in progress by explicit request to continue with integrations. Phase 2 project-detail and authenticated CRUD browser verification remain outstanding. Workspace isolation and membership administration are implemented; email delivery, account recovery/verification, and several authenticated adversarial tests remain outstanding.
 
 ## Audited baseline
 - Next.js App Router, React 19, TypeScript, Tailwind/shadcn; connected Neon Postgres, Drizzle, Better Auth.
@@ -43,5 +43,18 @@
 - `git diff --check` — passed.
 - Browser opened a project detail URL while signed out and confirmed redirect to `/sign-in`. Authenticated record rendering, project CRUD, and cross-workspace denial were not browser-tested because the browser session had no signed-in test account.
 
+## Phase 3 GitHub integration progress
+- Reused the attached `github/devcommand-github` Vercel Connect GitHub App connector with per-user subjects; each authorization and repository read derives the stable subject from the Better Auth session.
+- Added an explicit GitHub App authorization request limited to the repository `metadata:read` permission, an authenticated no-store repository API, and a dashboard panel that displays only repository metadata. Connect tokens remain server-only; no provider token or repository payload is persisted.
+- Repository listing and the browser authorization flow are implemented but not yet exercised against a real GitHub account. Browser verification confirmed the signed-in dashboard shows the connect CTA without an authorization and that the anonymous API returns 401; no GitHub consent was initiated. A synthetic QA account was created and retained for browser checks. Pull requests, issues, Actions, releases, project-to-repository linking, and webhook event processing remain unimplemented.
+
+## Current checkpoint verification — 2026-11-30
+- `pnpm install --frozen-lockfile` — passed; manifest and lockfile are consistent.
+- `pnpm exec tsc --noEmit` — passed; `pnpm test` — passed, 7 tests across 2 files.
+- `pnpm run lint` — passed with 4 pre-existing unused-variable warnings and no errors.
+- `pnpm build` — passed with the project environment loaded; strict type checking is active.
+- `git diff --check` — passed.
+- Browser (desktop, 966×648, dark): synthetic signed-in QA account opened the Repositories section and saw the expected user-scoped connect CTA; anonymous `GET /api/github/repositories` returned 401. No GitHub authorization was started, so provider reads and granted-permission behavior remain unverified.
+
 ## Exact next task
-Complete authenticated browser coverage for project create/list/edit/archive/restore, active-workspace project detail, and cross-workspace ID denial. Keep provider-backed features explicitly unavailable until real authorization and execution paths are configured.
+Have an authorized GitHub user complete the app installation from Repositories and verify metadata-only listing; then add workspace-scoped project/repository linking. Continue Phase 2 authenticated project CRUD/detail/cross-workspace browser checks as a separate outstanding verification item.

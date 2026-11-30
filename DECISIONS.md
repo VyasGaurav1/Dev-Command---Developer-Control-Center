@@ -12,6 +12,9 @@ Provider status, deployment success, monitoring measurements, usage and spend mu
 ## 2026-11-29 — Project detail stays inside active workspace
 Project detail reads use the server-validated active workspace membership and return no record for IDs outside that workspace. Client-side role gating improves affordance clarity; server-side mutation authorization remains authoritative.
 
+## 2026-11-30 — GitHub connection is per-user and metadata-only
+Use the attached GitHub App through Vercel Connect with a stable Better Auth user subject. Request only the GitHub App `metadata:read` permission for repository listing; do not request OAuth repository write scopes, expose or persist tokens, or cache repository data across users. GitHub code, issues, pull requests, Actions, and webhook capabilities need their own explicit permissions and verification before implementation.
+
 ## 2026-11-28 — Independent execution plane
 Vercel functions are the control plane only. Long-running builds, monitoring schedules, SSH, Docker, and agents require isolated worker/agent services; do not run unrestricted infrastructure operations in request handlers.
 

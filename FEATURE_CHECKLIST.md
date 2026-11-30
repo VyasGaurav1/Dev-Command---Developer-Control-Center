@@ -11,12 +11,12 @@ Status key: **Complete and verified**, **Implemented but untested**, **Partially
 - [ ] Personal and team workspaces, workspace switching — **Implemented but untested**; personal workspace bootstrapping, team creation, membership-validated switching, and HttpOnly active-workspace selection are implemented.
 - [ ] Workspace membership, invitations, role permissions, tenant isolation — **Partially implemented**; members can be listed, roles managed with owner/admin limits, members removed, and expiring single-use links created/revoked/accepted with server-side workspace scoping. Create/revoke and wrong-email rejection were browser-tested; matched-email acceptance and role mutations need end-to-end coverage. Email delivery is not configured; links are copied manually.
 - [ ] Custom roles, audit trail, session/credential revocation — **Missing**.
-- [ ] Credential encryption/redaction — **Missing**; no provider credential storage is implemented.
+- [ ] Credential encryption/redaction — **Missing**; provider tokens are not stored by the app, and Vercel Connect manages GitHub authorization server-side.
 
 ## Projects and developer workflow
 - [ ] Create/list/edit/archive/restore projects — **Implemented; authenticated browser CRUD remains untested**; persisted through Drizzle/Neon and scoped by a server-validated workspace membership. Mutations require owner/admin/developer roles in both server actions and the UI.
 - [ ] Project search and active/archived filters — **Implemented but untested**; client filtering over server-provided project records.
-- [ ] Repository import, branches, commits, PRs, issues, releases, Actions — **Unavailable**; no GitHub integration/API.
+- [ ] GitHub repository metadata — **Implemented; connect UI and anonymous API denial verified, provider read requires user authorization**; Vercel Connect uses per-user authorization and requests only repository metadata read access. Repository linking, code contents, branches, commits, PRs, issues, releases, and Actions remain unavailable.
 - [ ] Project detail, environments, tags, notes, linked services — **Partially implemented**; workspace-scoped project detail is available, while environments/tags/notes/linked services remain unavailable pending backend support.
 - [ ] Global search/command palette — **Partially implemented**; section navigation only, not cross-project search.
 - [ ] Tasks, activity timeline, documentation, cross-project analytics — **UI only**.

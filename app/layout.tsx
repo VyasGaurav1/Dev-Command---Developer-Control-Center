@@ -6,7 +6,7 @@ const inter = Inter({ subsets: ["latin"] })
 
 export const metadata = {
   title: "DevCommand — Developer Control Center",
-  description: "Manage workspace projects and access. Deployment, infrastructure, and monitoring data appears only when authorized provider connections are configured.",
+  description: "Manage workspace projects, access, and read-only GitHub repository metadata. Deployment, infrastructure, and monitoring data appears only when authorized provider connections are configured.",
   generator: "v0.app",
 }
 

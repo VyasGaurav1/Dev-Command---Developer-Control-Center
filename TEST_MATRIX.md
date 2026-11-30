@@ -7,7 +7,7 @@ Status reflects checks actually run for the current checkpoint.
 | Email sign-up/sign-in | Browser form, persisted session, reload, sign-out, protected URL redirect | Passed in local browser with a disposable account; invalid credentials return the expected generic error |
 | Project CRUD | Authenticated create/list/edit/archive/restore; cross-workspace IDs rejected | Server role checks and UI role gating implemented; authenticated browser CRUD not run in this checkpoint |
 | Workspace tenancy | Membership-validated context, role matrix, invitation lifecycle, cross-workspace denial | Role matrix tests passed (7); browser verified invitation creation, revocation, and wrong-email rejection; matched-email acceptance and cross-workspace denial still need browser coverage |
-| GitHub | OAuth/App callback, scoped API reads, webhook signatures/replay rejection | Not implemented |
+| GitHub | Per-user App authorization, metadata-only repository listing, token isolation, webhook signatures/replay rejection | Signed-in dashboard showed the connect CTA without a GitHub grant; anonymous API returned 401. Provider consent, authorized repository reads, cross-user isolation, revoked-token behavior, and webhook handling remain unverified or unimplemented |
 | Openship | Auth/connectivity, capability discovery, import and provider-confirmed deployment state | Not implemented |
 | Deployments | State machine and mocked adapter contract tests; live provider only when configured | Not implemented |
 | Monitoring | Worker scheduling, SSRF/redirect/private-IP rejection, history and incident deduplication | Not implemented |

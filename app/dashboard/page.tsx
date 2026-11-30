@@ -12,7 +12,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   if (!session?.user) redirect("/sign-in")
 
   const [{ section }, workspaceContext] = await Promise.all([searchParams, getCurrentWorkspaceContext()])
-  const initialSection = section === "Projects" ? "Projects" : "Overview"
+  const initialSection = section === "Projects" || section === "Repositories" || section === "Integrations" ? section : "Overview"
   const canManageTeam = canManageMembers(workspaceContext.activeWorkspace.role)
   const [projects, members, invitations] = await Promise.all([
     listProjects(),
