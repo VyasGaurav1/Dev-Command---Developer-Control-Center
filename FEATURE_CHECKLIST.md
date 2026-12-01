@@ -11,20 +11,20 @@ Status key: **Complete and verified**, **Implemented but untested**, **Partially
 - [ ] Personal and team workspaces, workspace switching — **Implemented but untested**; personal workspace bootstrapping, team creation, membership-validated switching, and HttpOnly active-workspace selection are implemented.
 - [ ] Workspace membership, invitations, role permissions, tenant isolation — **Partially implemented**; members can be listed, roles managed with owner/admin limits, members removed, and expiring single-use links created/revoked/accepted with server-side workspace scoping. Create/revoke and wrong-email rejection were browser-tested; matched-email acceptance and role mutations need end-to-end coverage. Email delivery is not configured; links are copied manually.
 - [ ] Custom roles, audit trail, session/credential revocation — **Missing**.
-- [ ] Credential encryption/redaction — **Missing**; no provider credential storage is implemented.
+- [ ] Credential encryption/redaction — **Missing**; provider tokens are not stored by the app, and Vercel Connect manages GitHub authorization server-side.
 
 ## Projects and developer workflow
-- [ ] Create/list/edit/archive/restore projects — **Implemented but untested**; persisted through Drizzle/Neon and scoped by a server-validated workspace membership.
+- [ ] Create/list/edit/archive/restore projects — **Implemented; authenticated browser CRUD remains untested**; persisted through Drizzle/Neon and scoped by a server-validated workspace membership. Mutations require owner/admin/developer roles in both server actions and the UI.
 - [ ] Project search and active/archived filters — **Implemented but untested**; client filtering over server-provided project records.
-- [ ] Repository import, branches, commits, PRs, issues, releases, Actions — **UI only**; no GitHub integration/API.
-- [ ] Project detail, environments, tags, notes, linked services — **Missing**.
+- [ ] GitHub repository metadata — **Native install flow implemented; blocked pending DevCommand-owned GitHub App credentials and a configured callback**; the app opens GitHub’s install chooser, binds one-time state to the signed-in DevCommand user, verifies the selected installation against that GitHub user, and uses short-lived server-side installation tokens. Only selected installation repositories are listed; no tokens are persisted. Repository linking, code contents, branches, commits, PRs, issues, releases, and Actions remain unavailable.
+- [ ] Project detail, environments, tags, notes, linked services — **Partially implemented**; workspace-scoped project detail is available, while environments/tags/notes/linked services remain unavailable pending backend support.
 - [ ] Global search/command palette — **Partially implemented**; section navigation only, not cross-project search.
 - [ ] Tasks, activity timeline, documentation, cross-project analytics — **UI only**.
 
 ## Deployment, servers, networking, and data
 - [ ] Openship connector and provider adapters — **Missing**.
-- [ ] Deployment execution, state machine, history/logs/rollback/cancel — **UI only**; no execution provider.
-- [ ] Server registration/agent/metrics/PM2/Docker monitoring — **UI only**; no agent or worker.
+- [ ] Deployment execution, state machine, history/logs/rollback/cancel — **Unavailable**; dashboard labels provider data unavailable and no execution provider is configured.
+- [ ] Server registration/agent/metrics/PM2/Docker monitoring — **Unavailable**; no agent or worker is configured.
 - [ ] Domains, DNS, SSL, expiry, reverse proxy — **UI only**.
 - [ ] HTTP/TCP monitoring, real scheduled checks, history — **UI only**; no background monitoring job.
 - [ ] Logs, incidents, notifications, status pages — **UI only**.

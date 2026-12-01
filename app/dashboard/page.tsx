@@ -6,17 +6,20 @@ import { listWorkspaceInvitations, listWorkspaceMembers } from "@/app/actions/wo
 import { auth } from "@/lib/auth"
 import { getCurrentWorkspaceContext } from "@/lib/workspaces/access"
 import { canManageMembers } from "@/lib/workspaces/permissions"
+import { listGitHubRepositories } from "@/lib/github/server"
 
-export default async function DashboardPage() {
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ section?: string }> }) {
   const session = await auth.api.getSession({ headers: await headers() })
   if (!session?.user) redirect("/sign-in")
 
-  const workspaceContext = await getCurrentWorkspaceContext()
+  const [{ section }, workspaceContext] = await Promise.all([searchParams, getCurrentWorkspaceContext()])
+  const initialSection = section === "Projects" || section === "Repositories" || section === "Integrations" ? section : "Overview"
   const canManageTeam = canManageMembers(workspaceContext.activeWorkspace.role)
-  const [projects, members, invitations] = await Promise.all([
+  const [projects, members, invitations, initialGitHubResult] = await Promise.all([
     listProjects(),
     listWorkspaceMembers(),
     canManageTeam ? listWorkspaceInvitations() : Promise.resolve([]),
+    listGitHubRepositories(workspaceContext.userId),
   ])
   return (
     <Dashboard
@@ -30,6 +33,8 @@ export default async function DashboardPage() {
       activeWorkspaceId={workspaceContext.activeWorkspace.id}
       activeWorkspaceName={workspaceContext.activeWorkspace.name}
       activeWorkspaceRole={workspaceContext.activeWorkspace.role}
+      initialSection={initialSection}
+      initialGitHubResult={initialGitHubResult}
     />
   )
 }

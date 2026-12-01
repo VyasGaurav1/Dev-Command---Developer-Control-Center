@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { boolean, check, index, pgTable, text, timestamp, unique, uniqueIndex } from "drizzle-orm/pg-core"
+import { bigint, boolean, check, index, pgTable, text, timestamp, unique, uniqueIndex } from "drizzle-orm/pg-core"
 
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
@@ -119,6 +119,34 @@ export const projects = pgTable(
     index("projects_user_created_idx").on(table.userId, table.createdAt.desc()),
     index("projects_workspace_updated_idx").on(table.workspaceId, table.updatedAt.desc()),
   ],
+)
+
+export const githubInstallations = pgTable(
+  "github_installations",
+  {
+    id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),
+    userId: text("userId").notNull(),
+    installationId: bigint("installationId", { mode: "number" }).notNull(),
+    accountLogin: text("accountLogin").notNull(),
+    accountType: text("accountType").notNull(),
+    createdAt: timestamp("createdAt", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updatedAt", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("github_installations_user_installation_unique").on(table.userId, table.installationId),
+    index("github_installations_user_created_idx").on(table.userId, table.createdAt.desc()),
+  ],
+)
+
+export const githubInstallationStates = pgTable(
+  "github_installation_states",
+  {
+    stateHash: text("stateHash").primaryKey(),
+    userId: text("userId").notNull(),
+    expiresAt: timestamp("expiresAt", { withTimezone: true }).notNull(),
+    createdAt: timestamp("createdAt", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("github_installation_states_expiry_idx").on(table.expiresAt)],
 )
 
 export type Project = typeof projects.$inferSelect
