@@ -44,9 +44,11 @@
 - Browser opened a project detail URL while signed out and confirmed redirect to `/sign-in`. Authenticated record rendering, project CRUD, and cross-workspace denial were not browser-tested because the browser session had no signed-in test account.
 
 ## Phase 3 GitHub integration progress
-- Reused the attached `github/devcommand-github` Vercel Connect GitHub App connector with per-user subjects; each authorization and repository read derives the stable subject from the Better Auth session.
-- Added an explicit GitHub App authorization request limited to the repository `metadata:read` permission, an authenticated no-store repository API, and a dashboard panel that displays only repository metadata. Connect tokens remain server-only; no provider token or repository payload is persisted.
-- Repository listing and the browser authorization flow are implemented but not yet exercised against a real GitHub account. Browser verification confirmed the signed-in dashboard shows the connect CTA without an authorization and that the anonymous API returns 401; no GitHub consent was initiated. A synthetic QA account was created and retained for browser checks. Pull requests, issues, Actions, releases, project-to-repository linking, and webhook event processing remain unimplemented.
+- Replaced Vercel Connect consent with a DevCommand-owned GitHub App installation link, using GitHub’s native all-repositories or selected-repositories chooser.
+- Added short-lived, one-time OAuth state bound to the authenticated DevCommand user; the callback consumes state atomically, exchanges the GitHub authorization code server-side, verifies the installation is visible to that GitHub user, then persists only the user/install/account association.
+- Repository reads mint short-lived installation tokens server-side and query only repositories available to the selected installation. Tokens and repository payloads are not persisted. All installation reads/deletes are scoped by the authenticated DevCommand user; the same GitHub installation may be independently linked to multiple DevCommand users.
+- Added additive Neon tables for installations and hashed OAuth state, plus validation tests for state entropy/format, one-way state hashing, and installation identifier bounds. The Vercel Connect authorization dependency was removed.
+- The native UI and callback are implemented, but live consent, selected-repository visibility, cross-user isolation, and revoked-install behavior are blocked until a DevCommand-owned GitHub App is registered and its credentials/callback are configured. Repository linking, code contents, branches, commits, PRs, issues, releases, Actions, and webhooks remain unavailable.
 
 ## Current checkpoint verification — 2026-11-30
 - `pnpm install --frozen-lockfile` — passed; manifest and lockfile are consistent.
@@ -56,5 +58,18 @@
 - `git diff --check` — passed.
 - Browser (desktop, 966×648, dark): synthetic signed-in QA account opened the Repositories section and saw the expected user-scoped connect CTA; anonymous `GET /api/github/repositories` returned 401. No GitHub authorization was started, so provider reads and granted-permission behavior remain unverified.
 
+## Native GitHub App implementation — 2026-12-01
+- Added user-scoped installation records and hashed, expiring OAuth state tables through additive Neon migrations. The installation uniqueness rule is composite by user and installation so separate DevCommand accounts do not share provider data.
+- The callback requires the same authenticated DevCommand user that initiated installation, consumes state once, exchanges the GitHub code server-side, and verifies the installation is visible to that GitHub user before recording it.
+- The Repositories panel now explains GitHub’s native all-or-selected repository chooser and reports when the DevCommand-owned app is not configured. No credentials or tokens are written to client code or the database.
+
+## Current verification — 2026-12-01
+- `pnpm install --frozen-lockfile` — passed after removing the unused Vercel Connect dependency.
+- `pnpm exec tsc --noEmit` — passed; `pnpm test` — passed, 10 tests across 3 files, including GitHub state/hash and installation-ID validation.
+- `pnpm run lint` — passed with 4 pre-existing unused-variable warnings and no errors.
+- `pnpm build` with the project environment loaded — passed; the same 4 pre-existing lint warnings remain.
+- Browser confirmed anonymous `GET /api/github/repositories` returns 401 and an unauthenticated callback with a valid-shaped unknown state returns to `/sign-in`. A full chooser/panel interaction and selected-repository read remain unverified because the DevCommand GitHub App credentials are not configured and no signed-in browser session was available.
+- The new Neon tables and composite user/install index were verified on temporary migration branches before being applied to the connected database.
+
 ## Exact next task
-Have an authorized GitHub user complete the app installation from Repositories and verify metadata-only listing; then add workspace-scoped project/repository linking. Continue Phase 2 authenticated project CRUD/detail/cross-workspace browser checks as a separate outstanding verification item.
+Register the DevCommand-owned GitHub App with repository metadata read-only permission, enable user authorization during installation, configure `/api/github/callback`, and supply the app credentials securely. Then verify native consent, selected-repository listing, user isolation, and revoked-install cleanup with an authorized account; afterward add workspace-scoped project/repository linking. Continue Phase 2 authenticated project CRUD/detail/cross-workspace browser checks as a separate outstanding verification item.

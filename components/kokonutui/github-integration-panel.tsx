@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useSearchParams } from "next/navigation"
 import useSWR from "swr"
 import { ArrowUpRight, CircleAlert, Github, LoaderCircle, RefreshCw } from "lucide-react"
 import { beginGitHubAuthorization } from "@/app/actions/github"
@@ -19,6 +20,8 @@ function formatUpdatedDate(value: string) {
 }
 
 export function GitHubIntegrationPanel({ userId, initialResult }: { userId: string; initialResult: GitHubRepositoryResult }) {
+  const searchParams = useSearchParams()
+  const callbackStatus = searchParams.get("github")
   const [isConnecting, setIsConnecting] = useState(false)
   const [connectError, setConnectError] = useState<string | null>(null)
   const [connectNotice, setConnectNotice] = useState<string | null>(null)
@@ -37,7 +40,7 @@ export function GitHubIntegrationPanel({ userId, initialResult }: { userId: stri
       const { url } = await beginGitHubAuthorization()
       if (window.self !== window.top) {
         window.open(url, "_blank", "noopener,noreferrer")
-        setConnectNotice("Continue the GitHub App authorization in the new tab. If it did not open, allow pop-ups and try again.")
+        setConnectNotice("Continue on GitHub to choose all or selected repositories. If the page did not open, allow pop-ups and try again.")
         setIsConnecting(false)
       } else {
         window.location.href = url
@@ -70,7 +73,7 @@ export function GitHubIntegrationPanel({ userId, initialResult }: { userId: stri
 
       <div className="p-4 md:p-5">
         <p className="max-w-2xl text-[11px] leading-5 text-zinc-500">
-          DevCommand requests only the GitHub App&apos;s repository metadata permission. It does not request code contents or write access.
+          GitHub opens its native app-install screen so you can choose all repositories or select specific repositories. The DevCommand app requests repository metadata only; it does not request code contents or write access.
         </p>
 
         {isLoading && !data ? (
@@ -122,6 +125,10 @@ export function GitHubIntegrationPanel({ userId, initialResult }: { userId: stri
               <p className="rounded-lg border border-dashed border-white/[0.09] px-4 py-8 text-center text-[11px] text-zinc-500">No repositories are available to this installation yet. You can adjust its repository selection in GitHub.</p>
             )}
           </div>
+        ) : status === "not_configured" ? (
+          <p className="mt-5 rounded-lg border border-amber-400/15 bg-amber-400/[0.04] p-3.5 text-[10px] leading-5 text-amber-100" role="status">
+            The DevCommand GitHub App is not configured yet. Its owner must register the app and provide its credentials before repository access can be enabled.
+          </p>
         ) : status === "permission_required" ? (
           <div className="mt-5 rounded-lg border border-amber-400/15 bg-amber-400/[0.04] p-3.5" role="alert">
             <p className="text-[11px] font-medium text-amber-200">Approve repository access in GitHub</p>
@@ -137,7 +144,7 @@ export function GitHubIntegrationPanel({ userId, initialResult }: { userId: stri
           <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-white/[0.06] bg-white/[0.02] p-4">
             <div>
               <p className="text-[11px] font-medium text-zinc-200">Connect your GitHub account</p>
-              <p className="mt-1 text-[10px] leading-5 text-zinc-500">Connect GitHub, approve read-only repository metadata access when prompted, and choose which repositories the app can see.</p>
+              <p className="mt-1 text-[10px] leading-5 text-zinc-500">Open GitHub&apos;s native installation screen, approve repository metadata access, and choose all repositories or only selected repositories.</p>
             </div>
             <button type="button" onClick={() => void connect()} disabled={isConnecting} className="inline-flex h-9 items-center gap-2 rounded-md bg-violet-500 px-3.5 text-[10px] font-medium text-white transition hover:bg-violet-400 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300">
               {isConnecting ? <LoaderCircle className="size-3.5 animate-spin" aria-hidden="true" /> : <Github className="size-3.5" aria-hidden="true" />}
@@ -148,6 +155,9 @@ export function GitHubIntegrationPanel({ userId, initialResult }: { userId: stri
           <p className="mt-5 rounded-lg border border-amber-400/15 bg-amber-400/[0.04] p-3.5 text-[10px] leading-5 text-amber-100" role="alert">GitHub is temporarily unavailable. Try again shortly.</p>
         )}
 
+        {callbackStatus === "connected" && <p className="mt-3 text-[10px] leading-5 text-emerald-200" role="status">GitHub is connected. Repositories are limited to the installation&apos;s selected access.</p>}
+        {callbackStatus === "cancelled" && <p className="mt-3 text-[10px] leading-5 text-zinc-400" role="status">GitHub authorization was cancelled. No installation was linked.</p>}
+        {callbackStatus === "error" && <p className="mt-3 text-[10px] leading-5 text-rose-300" role="alert">GitHub could not verify this installation. Try again or check the GitHub App configuration.</p>}
         {connectNotice && <p className="mt-3 text-[10px] leading-5 text-violet-200" role="status">{connectNotice}</p>}
         {connectError && <p className="mt-3 text-[10px] text-rose-300" role="alert">{connectError}</p>}
       </div>

@@ -12,8 +12,8 @@ Provider status, deployment success, monitoring measurements, usage and spend mu
 ## 2026-11-29 — Project detail stays inside active workspace
 Project detail reads use the server-validated active workspace membership and return no record for IDs outside that workspace. Client-side role gating improves affordance clarity; server-side mutation authorization remains authoritative.
 
-## 2026-11-30 — GitHub connection is per-user and metadata-only
-Use the attached GitHub App through Vercel Connect with a stable Better Auth user subject. Request only the GitHub App `metadata:read` permission for repository listing; do not request OAuth repository write scopes, expose or persist tokens, or cache repository data across users. GitHub code, issues, pull requests, Actions, and webhook capabilities need their own explicit permissions and verification before implementation.
+## 2026-12-01 — Use native GitHub App installation for repository access
+Use a DevCommand-owned GitHub App and GitHub’s native installation chooser so users can choose all or selected repositories without Vercel Connect consent. Bind a random, single-use, expiring state to the authenticated DevCommand user; exchange the callback code server-side and verify the installation is visible to the authorizing GitHub user before persisting the user/install association. Mint short-lived installation tokens only on the server and never persist tokens or repository payloads. Keep repository metadata read-only; other GitHub capabilities require their own explicit permissions and verification.
 
 ## 2026-11-28 — Independent execution plane
 Vercel functions are the control plane only. Long-running builds, monitoring schedules, SSH, Docker, and agents require isolated worker/agent services; do not run unrestricted infrastructure operations in request handlers.
